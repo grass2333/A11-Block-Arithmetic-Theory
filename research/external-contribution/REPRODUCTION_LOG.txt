@@ -1,0 +1,86 @@
+REPRODUCTION LOG -- research/external-contribution  (README section 6 commands)
+=================================================================================
+
+Environment: Windows 11, CPython 3.9.8, mpmath 1.3.0, Intel Core i7-11700 (16 logical CPUs).
+All commands were run from the repository root as `python -B <script> <args>` (no `python3` command on
+this machine), exactly as listed in README.md section 6. Generated files went to .work/ext7/ only.
+Per-command timeout 180 s on the first pass; the two commands that hit it (marked *) were re-run with a
+600 s timeout. Up to four commands ran in parallel, so the runtimes below are wall-clock times
+under some load and are slightly pessimistic.
+
+Result: 41 / 41 PASS (exit code 0). Where the author's recorded output exists, the new output matched
+it line for line (apart from timings and the new optional CF cross-check line) for vv6_ext,
+vv6_ext_all, vv6_boot_d, vv7_f3 AB, vv8_cert 71 90, vv9_leg 71 ..., vv10_t4_exch 15, vv11_k3 and vv11_dual.
+
+status  runtime   command  ->  key output
+------  -------   ---------------------------------------------------------------------------------
+Route L
+PASS    212-227 s vv6_cf.py 1000003 .work/ext7/vv6_cf_1M.json
+                  -> "x cf 292161 / eta01 291609 / eta2 291914"; the 2,761,685-byte JSON matches the
+                     author's table byte for byte (same SHA-256). P = 1000000, as in the draft, gives
+                     only 292,158 terms; the README now uses 1000003.
+PASS      0.3 s   vv6_gconst.py .work/ext7/vv6_cf_1M.json
+                  -> "sup ... at n = 527 (a_{n+1} = 3308) => constant ... = 8.47118575854"
+PASS*   168.7 s   vv6_ext.py .work/ext7/vv6_cf_1M.json      (timed out at 180 s under parallel load)
+                  -> "Theorem G: ln(3308+2) - ln ln 2 = 8.471216389"; "ln(698813+2) - ln ln 2 = 13.82365424"
+PASS     45.6 s   vv6_ext_all.py .work/ext7/vv6_cf_1M.json
+                  -> row 0 min margin ext6 3p/4 = 0.0642650 at p = 2; failures [] for rows 0, 1, 2
+
+Route A
+PASS     49.8 s   vv8_cert.py 32 33   -> "P=32: ALL EXCLUDED"; "P=33: FAIL at (D,Q)=(630138897,397573379)"
+PASS     82.5 s   vv8_cert.py 71 90   -> "P=89: ALL EXCLUDED"; "P=90: FAIL at (D,Q)=(325919355854421968365,...)"
+                  (both: "CF cross-check against .work/ext7/vv6_cf_1M.json on 110 terms: ok")
+PASS     39.9 s   vv9_open.py 32 1 34 -> OPEN=0 for P <= 32, OPEN=1 at P=33, OPEN=2 at P=34
+PASS    109.4 s   vv9_open.py 71 1 91 -> OPEN=0 for P <= 89, OPEN=1 at P=90, OPEN=2 at P=91
+PASS      3.6 s   vv9_leg.py 32 33 630138897 397573379
+                  -> "CF problems 6336; candidate tuples 0"; "SURVIVORS: 0"
+PASS      7.5 s   vv9_leg.py 71 90 325919355854421968365 205632218873398596256
+                  -> "CF problems 45477; candidate tuples 8; distinct (q0,Q0) 6; distinct q0 5";
+                     "starts ... 20"; "SURVIVORS: 0"
+PASS      1.1 s   vv9_stmt.py   -> "Amax=6500953 t=16: CF problems 6336, candidates 0"
+PASS      6.9 s   vv9_brute.py  -> "MISSED 0" for t = 1, 2, 4, 8
+PASS      1.2 s   vv9_ident.py  -> "c0 = 0.4039100017 ; k0 = 0.818947501"
+
+Route B
+PASS    116.7 s   vv6_top3.py 0,1,2 inf 30 45   -> "N=45: L3=441521100365"
+PASS      0.3 s   b5_bb.py 0,1,2 inf 45 inf     -> "N = 45: L3 = 441521100365"
+PASS*   187.6 s   vv6_boot_d.py                 (timed out at 180 s on the first pass)
+                  -> "delta in [0.405465, inf]: ... G* <= 2.02495  Y1 <= 6.07484"; [0.1, 0.405465] and
+                     [0.01, 0.1] lines also printed (Y1 <= 98.12877, Y1 <= 7576.79435)
+PASS     32.7 s   vv6_boot_cov.py 0.001,0.01 7e-7,1e-6
+                  -> both intervals "G <= G0 PROVED ; Y1 <= 4.283e+11 (vs L3 4.415e11)"
+PASS     49.1 s   vv6_boot1.py 0 1 2.654e36 6.2e-31,1e-30   -> "[6.2e-31, 1e-30]: ... Y1 < L3: EXCLUDED"
+PASS      0.6 s   vv6_mindelta.py .work/ext7/vv6_cf_1M.json
+                  -> e.g. "P = 2714391114450346577: min_{p<P} delta(p,Tmax) = 1.51687e-19"
+PASS      0.3 s   vv6_orbit.py        -> "N=9: integers y < 714 with depth >= N: [] ; depth(L3) = 11"
+PASS      0.2 s   b4_mixfirst2.py 7e-7 -> "smallest k = 111457 ... smallest p = 22292"
+PASS      0.1 s   b5_nogo.py          -> integral cycle values listed for the NOGO examples
+PASS      0.2 s   v3_item2.py research/external-contribution/scripts/v3_ext7_swaps.json
+                  -> "L=16: N_L exact = 94"; "row 0 CNT sum <= 94 < p"
+PASS     37.2 s   w2_lemmas.py 6000 7 -> all *_fail counters 0
+
+Route C
+PASS     95.7 s   vv7_f3.py AB        -> output identical to the author's record ("GRID FAIL" lines are
+                                         diagnostic lines present in that record too)
+PASS     15.2 s   vv7_f3.py C 23 300  -> "FINAL {... 'integral': 0 ... 'maxDmax': 111 ...} maxDmax/alpha = 70.0 < Qcap 300"
+PASS      3.8 s   vv7_rstar.py        -> "R* tests: ... 0 failures (asserts)"
+PASS      6.9 s   vv7_psi.py          -> "(violations, IETs tested): (0, 400)"
+PASS     22.9 s   vv7_thr.py          -> "dmin5 Psi3: 2198"
+PASS      0.5 s   vv7_h2gen.py 7 300  -> "'viol_margin': 0 ... min ... = 0.4492 (claim >= 0.04)"
+PASS     94.1 s   vv8_loc.py          -> "'loc': 0, 'min': 0, 'prop': 0, ... 'knight': 0"
+PASS    143.2 s   vv8_rv.py           -> "{'iet': 900, 'recon': 0, 'disc': 0, 'psi': 0, ...}"
+PASS      3.6 s   vv8_hier.py         -> "Lemma3.2 violations 0", "Lemma3.3 (c_d) violations 0", "Thm3.4 violations 0"
+PASS      7.3 s   vv11_rot.py         -> "int_tested 445 | INTEGRAL 0"
+PASS     13.0 s   vv11_k3.py          -> output identical to the author's record
+PASS      7.1 s   vv11_dual.py        -> "DUAL_VIOL_A 0", "DUAL_VIOL_B 0", "REFINED_VIOL 0", "INTEGRAL 0"; identical to the author's record
+
+Route E
+PASS      1.9 s   vv10_t1_equiv.py    -> "identity failures 0 EQUIV failures 0" (all three families)
+PASS     28.2 s   vv10_t2_bin.py 3000 -> "violations 0 max ratio 0.9454"; "S = 3000 ... violations ... 0"
+PASS      1.8 s   vv10_t3_cov.py      -> "gcd(Delta,W) | free6(X_xy): cases 1082 failures 0"
+PASS      3.0 s   vv10_t4_exch.py 15  -> output identical to the author's record
+PASS      0.6 s   vv10_t5_area.py     -> "factorisation: cases 3000 failures 0"
+
+Not run: scripts that are in scripts/ but have no README command (v1_thmS, v2_front, v3_tail, v3_vanish,
+v4_single, v5_cands, v6_lemma1, vv5_*, vv8_phantom, vv10_t4b_ell, vv10_t6_misc, w2_cnta, w2_thmH).
+They parse under the Python 3.9 grammar and their imports resolve to sibling modules.
