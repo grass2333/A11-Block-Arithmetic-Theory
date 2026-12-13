@@ -1,0 +1,165 @@
+MANIFEST -- scripts in research/external-contribution/scripts/  (external contribution)
+=========================================================================================
+
+Flat directory; sibling imports rely on this.  The directory is named external-contribution so that it
+does not collide with the author's own extension numbering.
+
+-----------------------------------------------------------------------------------------
+GENERAL CONVENTIONS
+-----------------------------------------------------------------------------------------
+1. Python 3.9+ ; run with `python3 -B` from the repository root (NOT `-I`: isolated mode drops the
+   script directory from sys.path and breaks the sibling imports vv7_lib, vv9_lib, vv9_leg, vv6_boot,
+   vv10_lib, vv11_lib, vlog, v5_cands, b4_cf).  Scripts that import siblings put their own directory
+   on sys.path, so they do not depend on the current directory.
+2. Dependencies: "stdlib" = standard library only.  "mpmath" = pure-Python mpmath (interval / high
+   precision); the README marks these with "(mp)".  No script needs numpy.
+3. The continued-fraction table vv6_cf_1M.json (about 2.8 MB; keys x, eta01, eta2) is not shipped.
+   Regenerate it with
+       python3 -B research/external-contribution/scripts/vv6_cf.py 1000003 .work/ext7/vv6_cf_1M.json
+   (about 7 minutes).  vv6_gconst.py, vv6_ext.py, vv6_ext_all.py and vv6_mindelta.py take its path as
+   the first argument and default to .work/ext7/vv6_cf_1M.json relative to the current directory.
+   vv8_cert.py and vv7_f3.py use that file, if present, only for an optional cross-check of the CF of
+   log2 3 against their own computation; they run without it.
+4. Generated files are written under .work/ext7/ relative to the current directory (gitignored):
+   v2_front_*.json, vv5_h2_*.txt, vv5_k2thr_out.txt, vv5_mg_out.txt.
+5. CI: tools/validate_publication.py parses every .py with feature_version=(3,9); all scripts pass.
+6. Runtimes are rough single-core figures on a desktop PC.
+
+-----------------------------------------------------------------------------------------
+ROUTE L -- continued fraction and Theorem G           (note: notes/L_log_gap)
+-----------------------------------------------------------------------------------------
+vv6_cf.py            stdlib   args: P outfile          ~4-7 min (P=1000003), writes 2.8 MB JSON
+    Rigorous CF of log2 3 (Machin-type acoth series, integer arithmetic at scale 2^P, explicit floor
+    error), and of eta01, eta2 by Moebius map of the enclosure.
+vv6_gconst.py        mpmath   args: [cf.json]          seconds
+    Theorem G(a) uniform constant: sup over n of ln((q_n+q_{n+1})/q_n) - ln ln2 for Q < 10^499
+    (8.4711858 at n = 527) and the true gap (8.4711344); 13.824 for the full table.
+vv6_ext.py           mpmath   args: [cf.json]
+    ext5 / ext6 replacements by CF (exact tests p <= 3000, CF tail), swap thresholds
+    (addendum baseline), Theorem S constants.
+vv6_ext_all.py       mpmath   args: [cf.json]
+    Interval-arithmetic margins of the ext5 / ext6 inequalities for every p <= 1e5, all rows
+    (min margin 0.064 at row 0, p = 2).
+
+-----------------------------------------------------------------------------------------
+ROUTE A -- Legendre chains, 34/91                     (note: notes/A_legendre_34_91)
+-----------------------------------------------------------------------------------------
+vv9_lib.py           stdlib   module (a11_return, convergents_both)
+vv8_cert.py          mpmath   args: lgN Pmax [Pmin]   seconds-minutes
+    Theorem A3-1 certificate: 207 Stern-Brocot record intervals to Q = 4.08e40, BAND / sharp-j /
+    height tests, tail flag.  Runs: `32 33`, `71 90`.
+vv8_phantom.py       mpmath   no args                  seconds
+    Size-only phantom parameters (no size argument passes 33/90).
+vv9_open.py          mpmath   args: lgN Pmin Pmax [gridinv] [span]   seconds-minutes
+    Lists every interval NOT closed by BAND etc.: 0 for P <= 32 (2^32), 1 at P = 33, 2 at P = 34;
+    analogous for 2^71.
+vv9_leg.py           mpmath   args: lgN P D Q [gridinv] [span]   seconds per run
+    LEG-0 / LEG-1 chain: CF problems, candidate tuples, exact orbit kill.
+    `32 33 630138897 397573379`  -> 6336 problems, 0 candidates (Xmax 34.70113, Tmin 16.4706)
+    `71 90 325919355854421968365 205632218873398596256` -> 45477 problems, 8 tuples / 6 pairs /
+    5 q0 / 20 starts, all killed.
+vv9_stmt.py          (imports vv9_leg -> mpmath)  Robustness of the zero-candidate statement.
+vv9_brute.py         (imports vv9_leg -> mpmath)  Brute force over small A11 returns vs. the LEG
+                     generator: 0 misses.
+vv9_ident.py         mpmath   no args   Identity (ID) and the per-return formula (c0 = 0.403910,
+                     k0 = 0.818948), exact tests.
+
+-----------------------------------------------------------------------------------------
+SINGLE FIXED-BRIDGE ROWS -- Theorem S and defect count  (note: notes/S_single_row)
+-----------------------------------------------------------------------------------------
+vlog.py              stdlib   module (rigorous logs / eta at 200+ bits)
+v1_thmS.py           stdlib   args: nret nw seed       minutes   (`200000 40000 7`)
+    Block map / Theorem S exact checks on random returns.
+v2_front.py          stdlib   args: row pmax kmax [json]   minutes
+    Finite front of the defect-count theorem with exact Fraction decisions near boundaries
+    (`0 33000 46`, `1 33000 90`, `2 25000 470`).  Writes .work/ext7/v2_front_*.json.
+v3_tail.py           stdlib   args: row K PF P2        5-45 s
+    Rigorous tail beyond the front (stage 2 + 1000 CF intervals to 10^502):
+    `0 26 33000 2000000`, `1 68 33000 2000000`, `2 420 25000 20000000`.
+v5_cands.py          stdlib   args: row p kmin kmax T  seconds to ~5 min
+    Complete search at the obstructions: `0 74 27 28 31` (k = 28: 50,138 candidates, ~300 s),
+    `1 284 60 68 119` (0 candidates, k = 68: ~60 s).
+v6_lemma1.py         stdlib   (imports v5_cands)       "Excluded by size => nonintegral" (Lemma 1) checks.
+v4_single.py         stdlib   (imports vlog)  args: [dir]   Theorem S constants (row 2 constant
+                     1.1819934).  The optional exact-front cross-check needs the author's s*(p)
+                     tables s33_r01.json / s25_r2.json (not shipped, > 1 MB) in the directory given.
+
+-----------------------------------------------------------------------------------------
+ROUTE B -- counting, TOP3, bootstrap                  (note: notes/B_mixed_rows)
+-----------------------------------------------------------------------------------------
+w2_lemmas.py         mpmath   args: N seed             (`6000 7`)
+    Lemmas C1, C2, C3 and Theorem CNT on random single and mixed words (exact Fractions).
+w2_cnta.py           mpmath   no args   CNT-a constants (8.4225 ln p - 33.98 ...).
+w2_thmH.py           mpmath   no args   Theorem H tests and threshold.
+v3_item2.py          stdlib   args: path-to-json
+  + v3_ext7_swaps.json (10 KB): the two 64-swap words from the addendum (rows 0/1,
+    p = 260495174761); CNT certificate (Dsc = 1.4125, N_16 = 94).
+vv6_top3.py          stdlib   args: rows tmax N...      Exact L3(N) by full enumeration
+                     (`0,1,2 inf 30 45` -> L3(45) = 441,521,100,365).
+b5_bb.py             stdlib   args: rows tmax (N Y)...  Exact branch-and-bound for L3
+                     (`0,1,2 inf 45 inf`, `0,1,2 inf 66 inf`).
+vv6_boot.py          stdlib   module (class bounds, Gamma_up)          [FLOAT]
+vv6_boot_d.py        stdlib   no args            [FLOAT]
+    MIX-TOP (delta >= ln 3/2: G* <= 2.02495, Y1 <= 6.075) and the [0.1, ln mu], [0.01, 0.1] lines.
+vv6_boot_cov.py      stdlib   args: dlo,dhi ...  [FLOAT]
+    MIX(i) coverage intervals down to [7e-7, 1e-6] (Y1 <= 4.283e11 < L3(45)).
+vv6_boot1.py         stdlib   args: row tcap L3 dlo,dhi ...   [FLOAT]
+    Single-row threshold intervals (e.g. `0 1 2.654e36 6.2e-31,1e-30`).
+vv6_mindelta.py      mpmath   args: [cf.json]
+    Exact minima of delta(p, Tmax) below the single-row thresholds; record checks.
+vv6_orbit.py         stdlib   no args   The L3 plateau value 2203247165 is a genuine backward
+                     contracting orbit.
+b4_cf.py             mpmath   module (records of {kz})
+b4_mixfirst2.py      mpmath   args: thresholds
+    Records of {kz}, k = 2 n01 + 5 n2: first k with delta < 7e-7 is 111457 (MIX(ii)).
+b5_nogo.py           stdlib   no args   NOGO-1 / NOGO-2 examples.
+
+-----------------------------------------------------------------------------------------
+ROUTE C -- structured families                         (note: notes/C_structure)
+-----------------------------------------------------------------------------------------
+v3_vanish.py         stdlib   args: Mmax Lmax Kmax
+    IET3 proviso: no vanishing window among 1,176,140 A11 letter pairs.
+vv5_lib.py, vv5_cf.py, vv5_h2.py, vv5_k2thr.py, vv5_mg.py   stdlib   (V5: H2 box, K2
+    thresholds, M_g-pert); vv5_h2 takes 4 parameters (box M <= 40, p <= 99).  Output files are
+    written to .work/ext7/.
+vv7_lib.py           stdlib   module
+vv7_f3.py            stdlib   args: A|B|C [smax Qcap [slack]]
+    F3: parts A, B; part C exhaustive for s <= 23 (`C 23 300`).
+vv7_rstar.py         stdlib   args: [seed]   R* window identity.
+vv7_psi.py           stdlib   no args   PSI (corrected), Kesten, (321) induced rotation, IET-k complexity.
+vv7_thr.py           stdlib   no args   p0 tables (IET-k, ROT / K2-general, incl. the corrected
+                     2198 for Psi = 3).
+vv7_h2gen.py         stdlib   args: seed n   (`7 300`)   H2-gen margins.
+vv8_loc.py           stdlib   no args   LOC, MIN, PROP, R*-LOC, Knight-theta.
+vv8_rv.py            stdlib   no args   integer Rauzy-Veech, Theorem OR.
+vv8_hier.py          mpmath   no args   depth-d constants c_d, a_d.
+vv11_lib.py          stdlib   module (scaled-integer lambda, A11 blocks)
+vv11_rot.py          stdlib   no args
+    C6: FACT H (incl. rotation line with ghosts), ROT-1/2/3, Theorem ROT (1600 codings), stress test.
+vv11_k3.py           stdlib   (imports vv11_rot)
+    C6: Corollary K3 -- permutation list complete, (321) single-cycle iff gcd(n1+n2, n2+n3) = 1,
+    Var formula, ROT on 4 x 700 instances, exact integrality p <= 70.
+vv11_dual.py         stdlib   no args
+    C6: D1-D3, Theorem DUAL A/B, refined form (1500 IETs, k = 3..6).
+
+-----------------------------------------------------------------------------------------
+ROUTE E -- numerator arithmetic                        (note: notes/E_J_arithmetic)
+-----------------------------------------------------------------------------------------
+vv10_lib.py          stdlib   module
+vv10_t1_equiv.py     stdlib   no args   Identity 1.1, EQUIV.
+vv10_t2_bin.py       stdlib   args: [S] (default 1500; 3000 used)
+    Lemma BIN exhaustive for |<2,3> mod N| <= S (worst ratio 0.9454 at N = 23); constant 1.0076375.
+vv10_t3_cov.py       stdlib   no args   covariance, Christoffel rows (7,1,7).
+vv10_t4_exch.py      stdlib   args: [PM] (default 13; 15 used)   Exchange lemma, EX (1.4538), HALF, AREA-2.
+vv10_t4b_ell.py      stdlib   no args   AREA-2 ell conditions (2.0926 p - 2.807 / 2.0926 p).
+vv10_t5_area.py      stdlib   no args   factorisation, #diff <= 2 A_k.
+vv10_t6_misc.py      stdlib   no args   det = 0 example (2,3)/(4,6), single-row reduction sandwich.
+
+-----------------------------------------------------------------------------------------
+NOT INCLUDED
+-----------------------------------------------------------------------------------------
+- Exploration scripts superseded by the verifier re-implementations above (many need numpy).
+- An optional second CF implementation and optional random tests of Cap_R/Cap_L and TOP3.
+- All JSON > 1 MB (the CF table; regenerate with vv6_cf.py).
+- Anything from the author's unpublished addendum other than the two 64-swap words in
+  v3_ext7_swaps.json.
