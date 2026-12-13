@@ -9,7 +9,7 @@ GENERAL CONVENTIONS
 -----------------------------------------------------------------------------------------
 1. Python 3.9+ ; run with `python3 -B` from the repository root (NOT `-I`: isolated mode drops the
    script directory from sys.path and breaks the sibling imports vv7_lib, vv9_lib, vv9_leg, vv6_boot,
-   vv10_lib, vv11_lib, vlog, v5_cands, b4_cf).  Scripts that import siblings put their own directory
+   vv10_lib, vv11_lib, vlog, v5_cands, b4_cf, vb1_bo, vs3_lib, vs3_F, vw2_common).  Scripts that import siblings put their own directory
    on sys.path, so they do not depend on the current directory.
 2. Dependencies: "stdlib" = standard library only.  "mpmath" = pure-Python mpmath (interval / high
    precision); the README marks these with "(mp)".  No script needs numpy.
@@ -156,10 +156,68 @@ vv10_t5_area.py      stdlib   no args   factorisation, #diff <= 2 A_k.
 vv10_t6_misc.py      stdlib   no args   det = 0 example (2,3)/(4,6), single-row reduction sandwich.
 
 -----------------------------------------------------------------------------------------
-NOT INCLUDED
+PURE ROW 2 -- band class, BO-G, BO-ALL                (note: notes/R2_band_row2)
 -----------------------------------------------------------------------------------------
-- Exploration scripts superseded by the verifier re-implementations above (many need numpy).
+vb1_bo.py            mpmath   args: [quick]            ~2 s (quick: ~1 s)
+    Kraft count N(m) and exact residue sets (m <= 34), admissible r = 246411/200000, BO-G
+    constants (8.0512236 ln p - 35.928129, sharp G(a) constant), CF of eta_2, BO-ALL tail scan over
+    every step value of l for p >= 10^150509 (original ceil count fails at W = 1.9451783; refined
+    count holds up to W* = 1 + 1433/1514), per-q thresholds (skipped with `quick`).
+vb1_join.py          mpmath   (imports vb1_bo)  no args   ~1 s
+    The five cases of BO-ALL (p = 1; T <= Tmax-1; 2 <= p <= 110; 111 <= p < 10^150509;
+    p >= 10^150509) and their join; integrality test of all 35,401 pure row-2 words with p <= 12.
+vb1_lift.py          stdlib   no args                  ~25 s
+    Lift lemma, grid lemma and window counts (exact enumeration); band entropy h(W) [numerical].
+vb1_swap.py          stdlib   no args                  ~15 s
+    Max Dsc by transposition distance (p = 41, 57), the 3-swap counterexamples (p = 100003,
+    1000003), Lemma SW2 exhaustive for 5 <= p <= 40 (692,464 words), Lemma SW-10 (random), and the
+    small p with Tmax/p < (3 - W*)/2.
+vb1_sanity.py        mpmath   no args                  ~1 s
+    Lemma NF, Lemma M7, Theorem CX (identity and bound), Kraft count and BO-G chain on 404 genuine
+    cycles of scaled systems.
+
+-----------------------------------------------------------------------------------------
+SEGMENTS -- Theorem SEG, SEG-5, SEG-B                 (note: notes/SEG_segments)
+-----------------------------------------------------------------------------------------
+vs3_lib.py           stdlib   module (letter maps, cycle values, m-term closed form, integrality)
+vs3_F.py             mpmath   module (rigorous bound (3.1), F(m, C), slopes, Lambda via G(a) / Laurent)
+vs3_constants.py     mpmath   no args                  ~15 s
+    Constants, unconditional m0(p) and P*(m) tables, effect of Lemma 0, Laurent tails, corollary via
+    MIX(ii) (m <= 94; alternating family n <= 139), Theorem SEG-B table.
+vs3_identities.py    mpmath   args: [NRAND [SEED]]     ~4 s   (`600 7`)
+    Closed form, depth lemma, xi values, Lemma DIV, Corollary 2.2 and (3.1) on genuine integral
+    cycles of scaled systems J' = kJ, small J' systems, fixed-point systems, Lemma 0.
+vs3_smallm.py        mpmath   args: [MMAX]             ~30 s  (`5`)
+    Theorem SEG-5: exhaustive integrality test of all m-segment words, m <= 5 (1,688,770 words).
+vs3_phantom.py       mpmath   args: [N]                <1 s (`40`), ~15 s (`520`)
+    Size phantoms with N rising segments; rigorous interval re-check; F(m) with the actual Lambda.
+
+-----------------------------------------------------------------------------------------
+WORD SIDE -- R1, LS, Fourier floor, budget, NOGO-DEN   (note: notes/W_word_side)
+-----------------------------------------------------------------------------------------
+vw2_common.py        stdlib   module (letters, C_w, primality, egcd)
+vw2_r1.py            stdlib   no args   ~1 s   One-variable form, norms by exact determinants,
+                     measured norm sizes.
+vw2_r2.py            stdlib   no args   ~1 s   Commutators, Theorem LS identity and covering
+                     (incl. composite M).
+vw2_r3.py            stdlib   no args   ~3 s   Fourier floor (direct DFT over the support) and the
+                     (17,27) data mod 71 and 14303.
+vw2_r4.py            stdlib   no args   ~1 s   N3(Q,D) by DP, ratios, saddle-point exponent 0.42743.
+vw2_calib.py         stdlib   no args   ~1 s   Exact meet-in-the-middle calibration at (41,65).
+vw2_r5.py            stdlib   no args   ~1 s   NOGO-DEN orbits (3x+29, 3x+5, 3x+563); gcds of
+                     neighbouring convergents.
+vw2_r6.py            stdlib   no args   ~1 s   Scaled-system cycles by word scan (p <= 3, t <= 20,
+                     k <= 1500).
+vw2_r6b.py           stdlib   args: [KMAX [NMAX]]   ~16 s (`1500 30000`)   Same by 3x+k trajectory
+                     search and three-row parse.
+
+-----------------------------------------------------------------------------------------
+NOT INCLUDED
+------------------------------------------------------------------------------------------ Exploration scripts superseded by the verifier re-implementations above (many need numpy).
 - An optional second CF implementation and optional random tests of Cap_R/Cap_L and TOP3.
 - All JSON > 1 MB (the CF table; regenerate with vv6_cf.py).
 - Anything from the author's unpublished addendum other than the two 64-swap words in
   v3_ext7_swaps.json.
+- From the source runs behind the three notes above: a numpy Fourier check at M = Delta(17,27), a
+  search of all 3x+k cycles with k <= 2000, and a search of integral words of both signs (p <= 6);
+  none of them is used in a note.

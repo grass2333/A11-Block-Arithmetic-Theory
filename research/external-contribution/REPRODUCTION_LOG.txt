@@ -84,3 +84,74 @@ PASS      0.6 s   vv10_t5_area.py     -> "factorisation: cases 3000 failures 0"
 Not run: scripts that are in scripts/ but have no README command (v1_thmS, v2_front, v3_tail, v3_vanish,
 v4_single, v5_cands, v6_lemma1, vv5_*, vv8_phantom, vv10_t4b_ell, vv10_t6_misc, w2_cnta, w2_thmH).
 They parse under the Python 3.9 grammar and their imports resolve to sibling modules.
+
+=================================================================================
+Second batch: pure row 2, segments, word side  (README section 6, last three blocks)
+=================================================================================
+
+Same machine and environment (Windows 11, CPython 3.9.8, mpmath 1.3.0). Each command was run once,
+sequentially, from the repository root as `python -B <script> <args>`, exactly as listed. None of these
+scripts writes files. Outputs were compared with the numbers stated in the notes and in the README.
+
+Result: 17 / 17 PASS (exit code 0; every stated number reproduced).
+
+status  runtime   command  ->  key output
+------  -------   ---------------------------------------------------------------------------------
+Pure row 2
+PASS      1.4 s   vb1_bo.py
+                  -> "stated form Dsc > 8.0512236 ln p - 35.928129 valid: True"; "+1 absorbed: ... = 369.082 > 1";
+                     ceil count at W=1.9451783: ok False, 93323 failing l, minmarg -640.528, first fail
+                     log10 p 150689.44; refined: ok True, minmarg 742.07 bits; W = 2947/1514: K = 1434,
+                     minmarg 46.07 bits; "asymptotic ceiling ... = 1.947382"; W*(q=1514) = 1.9464993
+PASS      0.7 s   vb1_join.py
+                  -> "(iii) ... worst N(n)/p = 0.5000 at p=2"; "(iv) ... exceeds W* for p > 110.41078";
+                     "BO-ALL ranges join with no gap ...: True"; "all 35401 pure row-2 words with p <= 12,
+                     T <= Tmax: integral = 0"
+PASS     23.0 s   vb1_lift.py
+                  -> Tests 1-3 all "OK", grid lemma "violations: 0"; h(1.5) = 0.5000, h(1.945) = 0.7801 / 0.7800,
+                     h(2.0) = 0.8122 (numerical)
+PASS     15.3 s   vb1_swap.py
+                  -> distance 2/3/4 maxima 1.9024 / 1.9756 / 2.3659 (p = 41); "Dsc=200004/100003=1.999980 > W*:
+                     True, primitive=True"; "(C) ... 692464 words, violations ...: 0"; "(D) ... 160 words,
+                     violations ...: 0"; small-p list ends with 38, 40, 42
+PASS      1.1 s   vb1_sanity.py
+                  -> "'cycles': 404 ... 'nf_fail': 0, 'mod7_fail': 0, 'cxa_fail': 0, 'cxa_id_err': 9.86e-58,
+                     'cxb_fail': 0, 'kraft_fail': 0, 'bog_fail': 0, 'loosechain_fail': 0, 'worst_ratio': 1.0"
+
+Segments
+PASS     12.1 s   vs3_constants.py
+                  -> 1/w01 = 19.8946080878; all ten m0(p) and sixteen P*(m) values "match=True";
+                     "without Lemma 0 ...: [14, 23, 31, 41]"; "m_mix = 94 ... P*(m_mix) = 21687";
+                     "n=139 (m=278): F <= 2.221967e+04 < P: True", n=140 False; SEG-B ell=1: 63 / 720,
+                     ell=10^4: none / 591; "Laurent tail ... m = 720, ell = 10^4: bound <= 3.4662e+30";
+                     "ell <= g2/(g2 - 0.222) = 14763.67"
+PASS      4.7 s   vs3_identities.py 600 7
+                  -> "Dmax = ... 43253/16495 ... True"; closed form at all cuts of 600 words; "'words': 750,
+                     'v0': 0, 'bound_checked': 750, 'max_ratio': 0.4847"; "166 integral positive cycles ...
+                     over 51 systems"; "Lemma 0 ... violations 0"; "ALL ASSERTIONS PASSED"
+PASS     29.4 s   vs3_smallm.py 5
+                  -> m = 2..5: words 42 / 1692 / 45046 / 1641990 (total 1,688,770), "integral=0" each
+PASS     14.6 s   vs3_phantom.py 520
+                  -> "m=521 c=1.582344 p=1908151184689 T=799558437596"; "rigorous iv: min margin in
+                     [2.3912253, 2.3912253]"; "F(m) <= 2.24914e+13 ; p/F = 0.08484"
+
+Word side
+PASS      1.1 s   vw2_r1.py      -> "1814 random words checked exactly"; norms "equal up to sign: True" for all
+                                    seven (Q,D); measured log2|N| 60.6-69.1 (one 8.4) / 162.1-190.1 / 492.0-600.4
+PASS      0.7 s   vw2_r2.py      -> commutators -7, -6, -2016, -5, -1337, 294; "verified exactly on 2000 ... pairs";
+                                    "290 ... composite M: 25; failures to reach 0: 0"
+PASS      2.5 s   vw2_r3.py      -> "min of the Fourier bound over 3000 trials = 1.000000"; "N3 = 482";
+                                    M=71: count 5, bound 19.724; M=14303: count 0, bound 15.157
+PASS      0.5 s   vw2_r4.py      -> log2(N3/Delta) -1.32 ... -273.03; "N3(41,65) = 20175648"; "0.42743 bits per
+                                    unit D at x=0.0840 y=3.5484"; margins -0.0500 and -0.5726
+PASS      0.9 s   vw2_calib.py   -> "total linear words: 20175648"; l=29 ratio 1.0011, l=17021 ratio 1.0427;
+                                    "max gcd(Delta,C_w) = 493609 = [29, 17021] den = 851872170581"; d=9378571
+                                    expected 2.151, count 0
+PASS      0.1 s   vw2_r5.py      -> exponents 0.9170 (3x+29), 0.8958 (3x+5), 0.9786 (3x+563); "21 pairs with
+                                    gcd(Delta1,Delta2) != 1: 0"
+PASS      0.8 s   vw2_r6.py      -> "total 16 ; with k=1: 0"; the four classical 3x+1 cycles "parses ...: False"
+PASS     18.0 s   vw2_r6b.py 1500 30000   -> "total parsed primitive cycles: 16  max p: 2"
+
+Markdown links: every relative link in README.md and in notes/R2_band_row2.md, notes/SEG_segments.md and
+notes/W_word_side.md resolves to an existing file. The new scripts parse with ast feature_version=(3,9),
+use LF line endings, and import only the standard library and mpmath.
